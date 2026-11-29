@@ -1,3 +1,5 @@
+package qlthuvien;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -6,13 +8,7 @@ import java.util.List;
 
 public class SachForm extends JFrame {
 
-    private interface DbAction {
-        void run() throws SQLException;
-    }
-
     private final SachDAO dao = new SachDAO();
-    private final NhanVien nhanVien;
-    private DocGiaForm docGiaForm;
 
     private final DefaultTableModel model = new DefaultTableModel(
             new String[]{"Ma sach", "Ten sach", "Tac gia", "Nam XB", "So luong", "Ma loai"}, 0) {
@@ -31,26 +27,22 @@ public class SachForm extends JFrame {
     private final JComboBox<String> cboLoai = new JComboBox<>();
     private final JTextField txtTim = new JTextField(20);
 
-    public SachForm(NhanVien nhanVien) {
-        this.nhanVien = nhanVien;
-        setTitle("Quan ly sach");
+    public SachForm(NhanVien nv) {
+        setTitle("Quan ly thu vien");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(900, 620);
+        setSize(1100, 760);
         setLocationRelativeTo(null);
 
-        add(buildTop(), BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
-        add(buildBottom(), BorderLayout.SOUTH);
+        UI.install(this, nv, "Quan Ly Sach", buildContent());
 
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setRowHeight(24);
+        UI.styleTable(table);
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 fillFormFromRow();
             }
         });
 
-        run(() -> {
+        UI.run(this, () -> {
             for (String loai : dao.getAllMaLoai()) {
                 cboLoai.addItem(loai);
             }
@@ -58,88 +50,77 @@ public class SachForm extends JFrame {
         });
     }
 
-    private JPanel buildTop() {
-        JPanel top = new JPanel(new BorderLayout());
-        top.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
-
-        JLabel lblUser = new JLabel("Xin chao: " + nhanVien.getHoTen() + " (" + nhanVien.getChucVu() + ")");
-        lblUser.setFont(lblUser.getFont().deriveFont(Font.BOLD));
-
-        JButton btnDocGia = new JButton("Quan ly doc gia");
-        JButton btnLogout = new JButton("Dang xuat");
-        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        right.add(btnDocGia);
-        right.add(btnLogout);
-
-        JButton btnTim = new JButton("Tim kiem");
-        JButton btnAll = new JButton("Hien tat ca");
-        JPanel search = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        search.add(new JLabel("Ten sach / tac gia:"));
+    private JPanel buildContent() {
+        JButton btnTim = new JButton("Tim");
+        JButton btnAll = new JButton("Tat ca");
+        JPanel search = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        search.setOpaque(false);
+        search.setBorder(BorderFactory.createEmptyBorder(0, 40, 8, 40));
+        search.add(UI.blueLabel("Tim kiem (ten sach / tac gia):"));
         search.add(txtTim);
         search.add(btnTim);
         search.add(btnAll);
 
-        top.add(lblUser, BorderLayout.WEST);
-        top.add(right, BorderLayout.EAST);
-        top.add(search, BorderLayout.SOUTH);
+        JPanel north = new JPanel(new BorderLayout());
+        north.setOpaque(false);
+        north.add(UI.titlePanel("Danh Sach Sach"), BorderLayout.NORTH);
+        north.add(search, BorderLayout.SOUTH);
 
-        btnDocGia.addActionListener(e -> moFormDocGia());
-        btnLogout.addActionListener(e -> {
-            dispose();
-            new LoginForm().setVisible(true);
-        });
+        JPanel center = new JPanel(new BorderLayout());
+        center.setOpaque(false);
+        center.setBorder(BorderFactory.createEmptyBorder(0, 40, 0, 40));
+        center.add(new JScrollPane(table), BorderLayout.CENTER);
+
         btnTim.addActionListener(e -> timKiem());
         txtTim.addActionListener(e -> timKiem());
-        btnAll.addActionListener(e -> run(() -> {
+        btnAll.addActionListener(e -> UI.run(this, () -> {
             txtTim.setText("");
             loadTable(dao.getAll());
         }));
-        return top;
+
+        JPanel root = new JPanel(new BorderLayout());
+        root.add(north, BorderLayout.NORTH);
+        root.add(center, BorderLayout.CENTER);
+        root.add(buildForm(), BorderLayout.SOUTH);
+        return root;
     }
 
-    private JPanel buildBottom() {
-        JPanel form = new JPanel(new GridLayout(0, 4, 10, 8));
-        form.add(new JLabel("Ma sach"));
-        form.add(txtMa);
-        form.add(new JLabel("Ten sach"));
-        form.add(txtTen);
-        form.add(new JLabel("Tac gia"));
-        form.add(txtTacGia);
-        form.add(new JLabel("Nam XB"));
-        form.add(txtNamXB);
-        form.add(new JLabel("So luong"));
-        form.add(txtSoLuong);
-        form.add(new JLabel("Ma loai"));
-        form.add(cboLoai);
+    private JPanel buildForm() {
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
+        form.setBorder(BorderFactory.createEmptyBorder(20, 20, 30, 20));
 
-        JButton btnThem = new JButton("Them");
-        JButton btnSua = new JButton("Sua");
-        JButton btnXoa = new JButton("Xoa");
-        JButton btnMoi = new JButton("Lam moi");
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 5));
-        buttons.add(btnThem);
-        buttons.add(btnSua);
-        buttons.add(btnXoa);
-        buttons.add(btnMoi);
+        UI.addField(form, 0, 0, "Ma Sach", txtMa);
+        UI.addField(form, 0, 1, "Ten Sach", txtTen);
+        UI.addField(form, 0, 2, "Tac Gia", txtTacGia);
+        UI.addField(form, 2, 0, "Nam XB", txtNamXB);
+        UI.addField(form, 2, 1, "So Luong", txtSoLuong);
+        UI.addField(form, 2, 2, "Ma Loai", cboLoai);
 
-        btnThem.addActionListener(e -> them());
-        btnSua.addActionListener(e -> sua());
-        btnXoa.addActionListener(e -> xoa());
-        btnMoi.addActionListener(e -> clearForm());
+        JButton btnAdd = UI.actionButton("ADD", Icons.add(32));
+        JButton btnUpdate = UI.actionButton("Update", Icons.refresh(32));
+        JButton btnDelete = UI.actionButton("Delete", Icons.delete(32));
+        JButton btnReset = UI.actionButton("Reset", Icons.clear(32));
 
-        JPanel bottom = new JPanel(new BorderLayout());
-        bottom.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        bottom.add(form, BorderLayout.CENTER);
-        bottom.add(buttons, BorderLayout.SOUTH);
-        return bottom;
-    }
+        JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 10));
+        buttons.setOpaque(false);
+        buttons.add(btnAdd);
+        buttons.add(btnUpdate);
+        buttons.add(btnDelete);
+        buttons.add(btnReset);
 
-    private void moFormDocGia() {
-        if (docGiaForm == null || !docGiaForm.isDisplayable()) {
-            docGiaForm = new DocGiaForm();
-        }
-        docGiaForm.setVisible(true);
-        docGiaForm.toFront();
+        GridBagConstraints gb = new GridBagConstraints();
+        gb.gridx = 4;
+        gb.gridy = 0;
+        gb.gridheight = 3;
+        gb.insets = new Insets(8, 30, 8, 10);
+        form.add(buttons, gb);
+
+        btnAdd.addActionListener(e -> them());
+        btnUpdate.addActionListener(e -> sua());
+        btnDelete.addActionListener(e -> xoa());
+        btnReset.addActionListener(e -> clearForm());
+        return form;
     }
 
     private void loadTable(List<Sach> list) {
@@ -213,14 +194,14 @@ public class SachForm extends JFrame {
     }
 
     private void them() {
-        run(() -> {
+        UI.run(this, () -> {
             Sach s = readForm();
             if (dao.findById(s.getMaSach()) != null) {
-                info("Ma sach da ton tai!");
+                UI.info(this, "Ma sach da ton tai!");
                 return;
             }
             if (dao.insert(s)) {
-                info("Them thanh cong!");
+                UI.info(this, "Them thanh cong!");
                 loadTable(dao.getAll());
                 clearForm();
             }
@@ -228,14 +209,14 @@ public class SachForm extends JFrame {
     }
 
     private void sua() {
-        run(() -> {
+        UI.run(this, () -> {
             Sach s = readForm();
             if (dao.findById(s.getMaSach()) == null) {
-                info("Khong tim thay ma sach can sua!");
+                UI.info(this, "Khong tim thay ma sach can sua!");
                 return;
             }
             if (dao.update(s)) {
-                info("Sua thanh cong!");
+                UI.info(this, "Sua thanh cong!");
                 loadTable(dao.getAll());
                 clearForm();
             }
@@ -245,7 +226,7 @@ public class SachForm extends JFrame {
     private void xoa() {
         String ma = txtMa.getText().trim();
         if (ma.isEmpty()) {
-            info("Hay chon mot sach trong bang de xoa!");
+            UI.info(this, "Hay chon mot sach trong bang de xoa!");
             return;
         }
         int ok = JOptionPane.showConfirmDialog(this, "Ban co chac muon xoa sach " + ma + "?",
@@ -255,92 +236,25 @@ public class SachForm extends JFrame {
         }
         try {
             if (dao.delete(ma)) {
-                info("Xoa thanh cong!");
+                UI.info(this, "Xoa thanh cong!");
                 loadTable(dao.getAll());
                 clearForm();
             } else {
-                info("Khong tim thay sach can xoa!");
+                UI.info(this, "Khong tim thay sach can xoa!");
             }
         } catch (SQLException e) {
             if ("23000".equals(e.getSQLState())) {
-                info("Khong the xoa: sach nay dang nam trong phieu muon.");
+                UI.info(this, "Khong the xoa: sach nay dang nam trong phieu muon.");
             } else {
-                error(e);
+                UI.error(this, e);
             }
         }
     }
 
     private void timKiem() {
-        run(() -> {
+        UI.run(this, () -> {
             String kw = txtTim.getText().trim();
             loadTable(kw.isEmpty() ? dao.getAll() : dao.search(kw));
         });
     }
-
-    private void run(DbAction action) {
-        try {
-            action.run();
-        } catch (IllegalArgumentException e) {
-            info(e.getMessage());
-        } catch (SQLException e) {
-            error(e);
-        }
-    }
-
-    private void info(String msg) {
-        JOptionPane.showMessageDialog(this, msg, "Thong bao", JOptionPane.INFORMATION_MESSAGE);
-    }
-
-    private void error(SQLException e) {
-        JOptionPane.showMessageDialog(this, "Loi CSDL: " + e.getMessage(), "Loi", JOptionPane.ERROR_MESSAGE);
-    }
-}
-
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
-
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new SachForm().setVisible(true));
-    }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    // End of variables declaration//GEN-END:variables
 }

@@ -1,3 +1,4 @@
+package qlthuvien;
 public class NhanVien {
     private String maNV;
     private String hoTen;
