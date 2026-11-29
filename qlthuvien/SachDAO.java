@@ -1,4 +1,5 @@
 package qlthuvien;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -90,6 +91,19 @@ public class SachDAO {
             ps.setString(1, maSach);
             return ps.executeUpdate() > 0;
         }
+    }
+
+    public List<String> getAllMaLoai() throws SQLException {
+        String sql = "SELECT MaLoai FROM LoaiSach ORDER BY MaLoai";
+        List<String> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(rs.getString("MaLoai"));
+            }
+        }
+        return list;
     }
 
     private Sach mapRow(ResultSet rs) throws SQLException {
