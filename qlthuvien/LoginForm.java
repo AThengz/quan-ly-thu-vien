@@ -2,7 +2,6 @@ package qlthuvien;
 
 import javax.swing.*;
 import java.awt.*;
-import java.sql.SQLException;
 
 public class LoginForm extends JFrame {
 
@@ -16,21 +15,21 @@ public class LoginForm extends JFrame {
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
-        form.setBorder(BorderFactory.createEmptyBorder(10, 30, 10, 30));
+        form.setBorder(BorderFactory.createEmptyBorder(20, 30, 10, 30));
         UI.addField(form, 0, 0, "Ma Nhan Vien", txtMaNV);
         UI.addField(form, 0, 1, "Mat Khau", txtMatKhau);
 
-        JButton btnLogin = UI.actionButton("Login", Icons.add(32));
-        JButton btnExit = UI.actionButton("Exit", Icons.delete(32));
+        JButton btnLogin = UI.actionButton("Login", Icons.check(26));
+        JButton btnExit = UI.actionButton("Exit", Icons.delete(26));
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
         buttons.setOpaque(false);
-        buttons.setBorder(BorderFactory.createEmptyBorder(0, 0, 15, 0));
+        buttons.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
         buttons.add(btnLogin);
         buttons.add(btnExit);
 
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(UI.BG);
-        root.add(UI.titlePanel("Dang Nhap He Thong"), BorderLayout.NORTH);
+        root.add(UI.banner("QUAN LY THU VIEN", "Dang nhap he thong"), BorderLayout.NORTH);
         root.add(form, BorderLayout.CENTER);
         root.add(buttons, BorderLayout.SOUTH);
         setContentPane(root);
@@ -65,6 +64,7 @@ public class LoginForm extends JFrame {
     }
 
     public static void main(String[] args) {
+        UI.setupLookAndFeel();
         SwingUtilities.invokeLater(() -> new LoginForm().setVisible(true));
     }
 }
